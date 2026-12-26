@@ -1,7 +1,10 @@
+import logging
 import random
 import requests
 from bs4 import BeautifulSoup
 from time import sleep
+
+logger = logging.getLogger(__name__)
 
 
 class Scraper:
@@ -35,12 +38,12 @@ class Scraper:
 
         for page_num in range(1, num_pages + 1):
             url = self.base_url if page_num == 1 else f"{self.base_url}/page/{page_num}/"
-            print(f"Scraping... {url}")
+            logger.info("Scraping %s", url)
             page_content = self._fetch_page(url)
             if page_content:
                 products.extend(self._get_product_data_from_html(page_content))
             else:
-                print(f"Failed to scrape page {page_num}")
+                logger.warning("Failed to scrape page %s", page_num)
             sleep(random.uniform(1, 3))  # Random sleep between pages
 
         return products
@@ -48,6 +51,8 @@ class Scraper:
     def _get_product_data_from_html(self, page_content):
         soup = BeautifulSoup(page_content, 'html.parser')
         master_div = soup.find('div', class_='mf-shop-content')
+        if master_div is None:
+            return []
         product_elements = master_div.find_all('li', class_="product")
         products = []
         for product in product_elements:

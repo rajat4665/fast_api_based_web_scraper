@@ -22,24 +22,17 @@ class Storage:
             json.dump(data, file, indent=4)
 
     def store_products(self, products):
-        print('????? len of products :', len(products))
         existing_data = self._load_data()
         existing_data_dict = {product['product_title']: product for product in existing_data}
 
         for new_product in products:
             if new_product['product_title'] in existing_data_dict:
-                print(">>>> if condtiing workimg ???????")
                 existing_product = existing_data_dict[new_product['product_title']]
                 if existing_product['product_price'] != new_product['product_price']:
                     existing_product['product_price'] = new_product['product_price']
                     existing_product['path_to_image'] = new_product['path_to_image']  # Update image if necessary
             else:
-                print(">>>> else workimg ???????")
-
                 existing_data_dict[new_product['product_title']] = new_product
-        
+
         updated_data = list(existing_data_dict.values())
-        print('>>>>> len of update products :', len(updated_data))
-
-
         self._save_data(updated_data)

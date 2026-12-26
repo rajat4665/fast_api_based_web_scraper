@@ -1,11 +1,11 @@
-from pydantic_settings import BaseSettings
 from typing import Optional
 
-class Settings(BaseSettings):
-    num_pages: int = 1  # Default value, properly typed
-    proxy: Optional[str] = None  # Default is None, properly typed as Optional
-    api_token: str  # API token must be provided
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-    class Config:
-        env_file = ".env"  # Specify that Pydantic should read from the .env file
-        env_file_encoding = "utf-8"
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+
+    api_token: str
+    num_pages: int = 1
+    proxy: Optional[str] = None
